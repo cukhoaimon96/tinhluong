@@ -617,8 +617,13 @@
   </main>
 </div>
 
+<!-- Firebase Realtime Database -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+
 <!-- Thư viện xuất Excel -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 
 <script>
   // ====== HẰNG SỐ & STATE ======
@@ -657,6 +662,58 @@
   };
 
   // ====== TIỆN ÍCH ======
+	// ====== FIREBASE REALTIME DB ======
+let firebaseDb = null;
+
+function initFirebase() {
+  // DÁN CONFIG CỦA BẠN VÀO ĐÂY
+  const firebaseConfig = {
+  apiKey: "AIzaSyBEgtD9UWFrBFvTevvMVSCtlRZiDQvu7lY",
+
+  authDomain: "tinhluong-f03a0.firebaseapp.com",
+
+  databaseURL: "https://tinhluong-f03a0-default-rtdb.firebaseio.com",
+
+  projectId: "tinhluong-f03a0",
+
+  storageBucket: "tinhluong-f03a0.firebasestorage.app",
+
+  messagingSenderId: "623196584838",
+
+  appId: "1:623196584838:web:642a67004d0cd58fb90a07",
+
+  measurementId: "G-2343CWC0LZ"
+  };
+
+  const app = firebase.initializeApp(firebaseConfig);
+  firebaseDb = firebase.database();
+}
+
+// Lắng nghe dữ liệu từ cloud (realtime)
+function subscribeCloudState() {
+  if (!firebaseDb) return;
+  const ref = firebaseDb.ref("tinhluong/state");
+
+  ref.on("value", (snapshot) => {
+    const data = snapshot.val();
+    if (!data) return;
+
+    // cập nhật state từ cloud
+    state = ensureStateShape(data);
+
+    // lưu local nhưng KHÔNG đẩy ngược lên cloud nữa
+    saveState(true);
+
+    // render lại toàn bộ UI
+    syncEmployeeSelects();
+    renderEmployees();
+    renderTimesheet();
+    renderWeekly();
+    renderAdvances();
+    renderPayroll();
+  });
+}
+
   function ensureStateShape(obj) {
     if (!obj || typeof obj !== "object") obj = {};
     if (!Array.isArray(obj.employees)) obj.employees = [];
@@ -676,13 +733,25 @@
     }
   }
 
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error("Lỗi ghi localStorage", e);
-    }
+function saveState(skipCloud = false) {
+  // Lưu local như cũ
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Lỗi ghi localStorage", e);
   }
+
+  // Lưu lên Firebase (trừ khi được gọi với skipCloud = true)
+  if (!skipCloud && firebaseDb) {
+    firebaseDb
+      .ref("tinhluong/state")
+      .set(state)
+      .catch((e) => {
+        console.error("Lỗi lưu Firebase:", e);
+      });
+  }
+}
+
 
   function formatMoney(n) {
   const num = Number(n) || 0;
@@ -1618,9 +1687,12 @@ function renderEmployees() {
     });
   }
 
-  function init() {
-    loadState();
+function init() {
+    loadState();        // lấy dữ liệu local tạm
     setupTabs();
+
+    initFirebase();     // khởi tạo Firebase
+    subscribeCloudState(); // lắng nghe dữ liệu cloud
 
     const today = new Date();
     const ymNow = today.toISOString().slice(0, 7);
