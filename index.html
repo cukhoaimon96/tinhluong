@@ -618,9 +618,52 @@
 </div>
 
 <!-- Thư viện xuất Excel -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <script>
+	// ====== FIREBASE REALTIME DB ======
+let firebaseDb = null;
+
+function initFirebase() {
+  const firebaseConfig = {
+    apiKey: "AIzaSyBEgtD9UWFrBFvTevvMVSCtlRZiDQvu7lY",
+    authDomain: "tinhluong-f03a0.firebaseapp.com",
+    databaseURL: "https://tinhluong-f03a0-default-rtdb.firebaseio.com",
+    projectId: "tinhluong-f03a0",
+    storageBucket: "tinhluong-f03a0.firebasestorage.app",
+    messagingSenderId: "623196584838",
+    appId: "1:623196584838:web:642a67004d0cd58fb90a07",
+    measurementId: "G-2343CWC0LZ",
+  };
+
+  const app = firebase.initializeApp(firebaseConfig);
+  firebaseDb = firebase.database();
+}
+
+// Lắng nghe dữ liệu từ cloud, sync về state
+function subscribeCloudState() {
+  if (!firebaseDb) return;
+
+  const ref = firebaseDb.ref("tinhluong/state");
+
+  ref.on("value", (snapshot) => {
+    const data = snapshot.val();
+    if (!data) return;
+
+    state = ensureStateShape(data);
+    saveState(true); // lưu local nhưng KHÔNG push ngược lên cloud
+
+    syncEmployeeSelects();
+    renderEmployees();
+    renderTimesheet();
+    renderWeekly();
+    renderAdvances();
+    renderPayroll();
+  });
+}
+
   // ====== HẰNG SỐ & STATE ======
   const SHIFT_DEFS = [
     { key: "S", label: "Ca sáng" },
@@ -676,13 +719,22 @@
     }
   }
 
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error("Lỗi ghi localStorage", e);
-    }
+function saveState(skipCloud = false) {
+  // lưu local
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Lỗi ghi localStorage", e);
   }
+
+  // lưu cloud
+  if (!skipCloud && firebaseDb) {
+    firebaseDb.ref("tinhluong/state").set(state).catch((e) => {
+      console.error("Lỗi lưu Firebase:", e);
+    });
+  }
+}
+
 
   function formatMoney(n) {
   const num = Number(n) || 0;
@@ -1618,9 +1670,14 @@ function renderEmployees() {
     });
   }
 
-  function init() {
-    loadState();
-    setupTabs();
+function init() {
+  loadState();
+  setupTabs();
+
+  initFirebase();
+  subscribeCloudState();
+
+
 
     const today = new Date();
     const ymNow = today.toISOString().slice(0, 7);
