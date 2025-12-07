@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chấm công & Tính lương</title>
+  <style>
+    :root {
+      --blue: #005b96;
+      --blue-dark: #003f6b;
+      --red: #e53935;
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --border: #d0d7e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #222;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 16px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--blue-dark);
+    }
+
+    header .subtitle {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-dark);
+    }
+
+    .btn-secondary {
+      background: #e3ebf7;
+      color: var(--blue-dark);
+    }
+
+    .btn-secondary:hover {
+      background: #d4e0f4;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f4f6fc;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: var(--blue-dark);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    main {
+      margin-top: 8px;
+    }
+
+    .tab {
+      display: none;
+    }
+
+    .tab.active {
+      display: block;
+    }
+
+    .card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--blue-dark);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .field-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      font-size: 13px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    input[type="number"] {
+      text-align: right;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      border: 1px solid #e1e4ee;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f3fb;
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafbff;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow: auto;
+      max-height: 520px;
+    }
+
+    .small {
+      font-size: 11px;
+      color: #777;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .mt-4 {
+      margin-top: 4px;
+    }
+
+    .mt-8 {
+      margin-top: 8px;
+    }
+
+    .badge-role {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e3f2fd;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    .badge-shift {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fce4ec;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    .danger-link {
+      color: var(--red);
+      cursor: pointer;
+      font-size: 12px;
+      text-decoration: underline;
+    }
+.edit-link {
+  color: #1976d2;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+  margin-right: 6px;
+}
+
+    .pay-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .pay-btn:hover {
+      background: var(--blue-dark);
+    }
+
+    .summary-row td {
+      font-weight: 600;
+      background: #f9fafc;
+    }
+
+    .weekly-role-block {
+      margin-bottom: 4px;
+    }
+
+    .weekly-role-block .small {
+      margin-bottom: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .app {
+        margin: 0;
+        border-radius: 0;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .table-scroll {
+        max-height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Chấm công & Tính lương</h1>
+      <div class="subtitle">
+        Trả lương ngày 07 mỗi tháng · Tự động trừ ứng từ 01/T đến 07/T+1
+      </div>
+    </div>
+    <div class="header-right">
+      <input type="file" id="importDataInput" accept="application/json" style="display:none;" />
+      <button id="importDataBtn" class="btn btn-secondary">⬆ Import dữ liệu</button>
+      <button id="exportDataBtn" class="btn btn-secondary">⬇ Export dữ liệu</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="tab-emps">1. Nhân viên</button>
+    <button class="tab-btn" data-tab="tab-timesheet">2. Chấm công (tháng)</button>
+    <button class="tab-btn" data-tab="tab-weekly">3. Lịch làm tuần</button>
+    <button class="tab-btn" data-tab="tab-advances">4. Ứng lương</button>
+    <button class="tab-btn" data-tab="tab-payroll">5. Bảng lương</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: NHÂN VIÊN -->
+    <section id="tab-emps" class="tab active">
+      <div class="card">
+        <h2>Danh sách nhân viên</h2>
+        <div class="row">
+          <div class="field" style="flex: 2;">
+            <label>Tên nhân viên</label>
+            <input type="text" id="empNameInput" placeholder="VD: Nguyễn Văn A" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field" style="flex: 1;">
+            <label>Vai trò</label>
+            <div class="field-inline">
+              <label><input type="checkbox" class="empRoleChk" value="Pha chế" /> Pha chế</label>
+              <label><input type="checkbox" class="empRoleChk" value="Order" /> Order</label>
+              <label><input type="checkbox" class="empRoleChk" value="Phục vụ" /> Phục vụ</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field" style="flex: 1;">
+            <label>Ca cố định</label>
+            <div class="field-inline">
+              <label><input type="checkbox" class="empFixedChk" value="S" /> Ca sáng</label>
+              <label><input type="checkbox" class="empFixedChk" value="C" /> Ca trưa</label>
+              <label><input type="checkbox" class="empFixedChk" value="T" /> Ca tối</label>
+            </div>
+            <div class="small">Dùng cho nút "Tự động theo cố định" ở bảng chấm công</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field" style="flex: 1;">
+            <label>Lương ca sáng (lương cho 30 ca)</label>
+            <input type="number" id="empBaseS" min="0" step="1000" placeholder="VD: 2.200.000" />
+          </div>
+          <div class="field" style="flex: 1;">
+            <label>Lương ca trưa (lương cho 30 ca)</label>
+            <input type="number" id="empBaseC" min="0" step="1000" placeholder="VD: 2.200.000" />
+          </div>
+          <div class="field" style="flex: 1;">
+            <label>Lương ca tối (lương cho 30 ca)</label>
+            <input type="number" id="empBaseT" min="0" step="1000" placeholder="VD: 2.200.000" />
+          </div>
+        </div>
+
+        <div class="small">
+          Nếu để trống, hệ thống mặc định lương tháng là 2.200.000 cho 30 ca → ~73.333đ/ca.
+        </div>
+
+        <div class="row" style="margin-top: 8px;">
+          <button id="addEmpBtn" class="btn btn-primary">+ Thêm nhân viên</button>
+        </div>
+
+        <div class="mt-8 table-scroll">
+          <table>
+            <thead>
+            <tr>
+              <th style="width: 40px;">#</th>
+              <th>Tên</th>
+              <th>Vai trò</th>
+              <th>Ca cố định</th>
+              <th class="text-right">Lương tháng Ca sáng</th>
+              <th class="text-right">Lương tháng Ca trưa</th>
+              <th class="text-right">Lương tháng Ca tối</th>
+	      <th style="width: 110px;">Sửa / Xoá</th>
+
+            </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHẤM CÔNG THÁNG -->
+    <section id="tab-timesheet" class="tab">
+      <div class="card">
+        <h2>Chấm công theo tháng</h2>
+        <div class="row">
+          <div class="field">
+            <label>Tháng</label>
+            <input type="month" id="monthInputTimesheet" />
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="autofillBtn" class="btn btn-secondary">⚙ Tự động theo cố định</button>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="exportTimesheetBtn" class="btn btn-secondary">⬇ Xuất Excel (.xlsx)</button>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="resetTimesheetBtn" class="btn btn-danger">🗑 Reset tháng</button>
+          </div>
+        </div>
+        <div class="small">
+          Mỗi ngày có 3 ca (Sáng, Trưa, Tối). Mỗi ca chọn nhân viên cho 3 vị trí: Pha chế, Order, Phục vụ.
+        </div>
+
+        <div class="mt-8 table-scroll">
+          <table>
+            <thead>
+            <tr>
+              <th rowspan="2" class="text-center">Ngày</th>
+              <th colspan="3" class="text-center">Ca sáng</th>
+              <th colspan="3" class="text-center">Ca trưa</th>
+              <th colspan="3" class="text-center">Ca tối</th>
+            </tr>
+            <tr>
+              <th>Pha chế</th><th>Order</th><th>Phục vụ</th>
+              <th>Pha chế</th><th>Order</th><th>Phục vụ</th>
+              <th>Pha chế</th><th>Order</th><th>Phục vụ</th>
+            </tr>
+            </thead>
+            <tbody id="timesheetTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LỊCH LÀM TUẦN -->
+    <section id="tab-weekly" class="tab">
+      <div class="card">
+        <h2>Lịch làm theo tuần</h2>
+        <div class="row">
+          <div class="field">
+            <label>Ngày bắt đầu tuần</label>
+            <input type="date" id="weekStartInput" />
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <div class="small">
+              Chọn ngày bất kỳ, hệ thống hiển thị 7 ngày liên tiếp. Liên thông với chấm công tháng.
+            </div>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="loadWeeklyToMonthBtn" class="btn btn-secondary">📥 Load tuần → tháng</button>
+          </div>
+        </div>
+
+        <div class="mt-8 table-scroll">
+          <table>
+            <thead>
+              <tr id="weeklyHeaderRow"></tr>
+            </thead>
+            <tbody id="weeklyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ỨNG LƯƠNG -->
+    <section id="tab-advances" class="tab">
+      <div class="card">
+        <h2>Ứng lương</h2>
+        <div class="row">
+          <div class="field">
+            <label>Ngày ứng</label>
+            <input type="date" id="advanceDateInput" />
+          </div>
+          <div class="field">
+            <label>Nhân viên</label>
+            <select id="advanceEmpSelect">
+              <option value="">-- Chọn nhân viên --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Số tiền ứng</label>
+            <input type="number" id="advanceAmountInput" min="0" step="1000" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex: 1;">
+            <label>Ghi chú</label>
+            <input type="text" id="advanceNoteInput" placeholder="VD: Ứng tiền nhà" />
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="addAdvanceBtn" class="btn btn-primary">+ Thêm Ứng</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Danh sách ứng lương</h3>
+        <div class="row">
+          <div class="field">
+            <label>Lọc theo tháng</label>
+            <input type="month" id="monthInputAdvances" />
+          </div>
+          <div class="field">
+            <label>Lọc theo nhân viên</label>
+            <select id="filterAdvanceEmpSelect">
+              <option value="">-- Tất cả --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll mt-4">
+          <table>
+            <thead>
+            <tr>
+              <th style="width: 40px;">#</th>
+              <th>Ngày</th>
+              <th>Nhân viên</th>
+              <th class="text-right">Số tiền</th>
+              <th>Ghi chú</th>
+              <th style="width: 60px;">Xoá</th>
+            </tr>
+            </thead>
+            <tbody id="advanceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BẢNG LƯƠNG -->
+    <section id="tab-payroll" class="tab">
+      <div class="card">
+        <h2>Bảng lương</h2>
+        <div class="row">
+          <div class="field">
+            <label>Tháng tính lương</label>
+            <input type="month" id="monthInputPayroll" />
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="exportAllPayslipsBtn" class="btn btn-secondary">
+              📄 Mở phiếu lương (tất cả)
+            </button>
+          </div>
+        </div>
+        <div class="small">
+          Ứng lương được cộng dồn từ ngày 01 của tháng T đến ngày 07 của tháng T+1. <br />
+          Ca thưởng chuyên cần: nhập số ca được thưởng, hệ thống tự tính tiền thưởng ca (dựa trên lương bình quân/ca).
+        </div>
+
+        <div class="mt-8 table-scroll">
+          <table>
+            <thead>
+            <tr>
+              <th style="width: 40px;">#</th>
+              <th>Tên</th>
+              <th class="text-center">Số ca</th>
+              <th class="text-center">Ca thưởng</th>
+              <th class="text-right">Lương cơ bản</th>
+              <th class="text-right">Tiền thưởng ca</th>
+              <th class="text-right">Phụ cấp</th>
+              <th class="text-right">Ứng</th>
+              <th class="text-right">Thực lĩnh</th>
+              <th class="text-center">Phiếu</th>
+            </tr>
+            </thead>
+            <tbody id="payrollTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Thư viện xuất Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script>
+  // ====== HẰNG SỐ & STATE ======
+  const SHIFT_DEFS = [
+    { key: "S", label: "Ca sáng" },
+    { key: "C", label: "Ca trưa" },
+    { key: "T", label: "Ca tối" },
+  ];
+
+  const ROLE_DEFS = [
+    { key: "Pha", label: "Pha chế" },
+    { key: "Order", label: "Order" },
+    { key: "Phuc", label: "Phục vụ" },
+  ];
+
+  const WEEKDAYS = [
+    "Chủ nhật",
+    "Thứ hai",
+    "Thứ ba",
+    "Thứ tư",
+    "Thứ năm",
+    "Thứ sáu",
+    "Thứ bảy",
+  ];
+
+  const DEFAULT_BASE_PER_SHIFT = Math.round(2200000 / 30);
+  const DEFAULT_MONTHLY_BASE = DEFAULT_BASE_PER_SHIFT * 30;
+  const STORAGE_KEY = "tinhluong_state_v9";
+
+  let state = {
+    employees: [],
+    shiftsByMonth: {},
+    advances: [],
+    bonusShifts: {},
+    allowances: {},
+  };
+
+  // ====== TIỆN ÍCH ======
+  function ensureStateShape(obj) {
+    if (!obj || typeof obj !== "object") obj = {};
+    if (!Array.isArray(obj.employees)) obj.employees = [];
+    if (!obj.shiftsByMonth) obj.shiftsByMonth = {};
+    if (!Array.isArray(obj.advances)) obj.advances = [];
+    if (!obj.bonusShifts) obj.bonusShifts = {};
+    if (!obj.allowances) obj.allowances = {};
+    return obj;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = ensureStateShape(JSON.parse(raw));
+    } catch (e) {
+      console.error("Lỗi đọc localStorage", e);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error("Lỗi ghi localStorage", e);
+    }
+  }
+
+  function formatMoney(n) {
+  const num = Number(n) || 0;
+  if (!isFinite(num)) return "0";
+  return Math.floor(num).toLocaleString("vi-VN");
+}
+
+
+  function getDaysInMonth(ym) {
+    if (!ym) return 31;
+    const [y, m] = ym.split("-").map(Number);
+    return new Date(y, m, 0).getDate();
+  }
+
+  function parseISODate(str) {
+    if (!str) return null;
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function findEmployee(id) {
+    return state.employees.find((e) => e.id === id) || null;
+  }
+
+  function ensureMonthShifts(ym) {
+    if (!ym) return;
+    if (!state.shiftsByMonth[ym]) state.shiftsByMonth[ym] = {};
+    const days = getDaysInMonth(ym);
+    for (let d = 1; d <= days; d++) {
+      if (!state.shiftsByMonth[ym][d]) state.shiftsByMonth[ym][d] = {};
+      SHIFT_DEFS.forEach((shift) => {
+        if (!state.shiftsByMonth[ym][d][shift.key]) {
+          state.shiftsByMonth[ym][d][shift.key] = {
+            Pha: null,
+            Order: null,
+            Phuc: null,
+          };
+        }
+      });
+    }
+  }
+
+  function getEmpMonthlyRates(emp) {
+    return {
+      S: emp.baseS != null && emp.baseS !== "" ? Number(emp.baseS) : DEFAULT_MONTHLY_BASE,
+      C: emp.baseC != null && emp.baseC !== "" ? Number(emp.baseC) : DEFAULT_MONTHLY_BASE,
+      T: emp.baseT != null && emp.baseT !== "" ? Number(emp.baseT) : DEFAULT_MONTHLY_BASE,
+    };
+  }
+
+  function getEmpBaseRates(emp) {
+    const monthly = getEmpMonthlyRates(emp);
+    return {
+      S: monthly.S / 30,
+      C: monthly.C / 30,
+      T: monthly.T / 30,
+    };
+  }
+
+  function sumAdvancesFor(empId, ym) {
+    if (!ym) return 0;
+    const [yStr, mStr] = ym.split("-");
+    const y = Number(yStr);
+    const m = Number(mStr);
+
+    const start = new Date(y, m - 1, 7);
+    const nextMonth = m === 12 ? 1 : m + 1;
+    const nextYear = m === 12 ? y + 1 : y;
+    const end = new Date(nextYear, nextMonth - 1, 7);
+
+    return state.advances.reduce((sum, adv) => {
+      if (adv.empId !== empId) return sum;
+      const d = parseISODate(adv.date);
+      if (d && d >= start && d <= end) {
+        return sum + Number(adv.amount || 0);
+      }
+      return sum;
+    }, 0);
+  }
+
+  function calcShiftCountByShift(empId, ym) {
+    const counts = { S: 0, C: 0, T: 0 };
+    const data = state.shiftsByMonth[ym];
+    if (!data) return counts;
+
+    Object.keys(data).forEach((day) => {
+      const dayShifts = data[day];
+      SHIFT_DEFS.forEach((shift) => {
+        const slot = dayShifts[shift.key];
+        if (!slot) return;
+        if (
+          slot.Pha === empId ||
+          slot.Order === empId ||
+          slot.Phuc === empId
+        ) {
+          counts[shift.key]++;
+        }
+      });
+    });
+    return counts;
+  }
+
+  function buildPayslipForEmployee(emp, ym) {
+    const counts = calcShiftCountByShift(emp.id, ym);
+    const totalShifts = counts.S + counts.C + counts.T;
+    const rates = getEmpBaseRates(emp);
+    const base =
+      counts.S * rates.S + counts.C * rates.C + counts.T * rates.T;
+
+    if (!state.bonusShifts[ym]) state.bonusShifts[ym] = {};
+    if (!state.allowances[ym]) state.allowances[ym] = {};
+
+    const bonusShiftCount = Number(state.bonusShifts[ym][emp.id] || 0);
+    const allowance = Number(state.allowances[ym][emp.id] || 0);
+    const avgPerShift = totalShifts > 0 ? base / totalShifts : 0;
+    const bonusAmount = bonusShiftCount * avgPerShift;
+    const advance = sumAdvancesFor(emp.id, ym);
+    const net = base + bonusAmount + allowance - advance;
+
+    return {
+      empId: emp.id,
+      empName: emp.name,
+      ym,
+      shiftCount: totalShifts,
+      base,
+      bonusShiftCount,
+      bonusAmount,
+      allowance,
+      advance,
+      net,
+    };
+  }
+
+  function openPayslipWindow(p) {
+    const [y, m] = p.ym.split("-").map(Number);
+    const win = window.open("", "_blank");
+    if (!win) {
+      alert("Trình duyệt đang chặn cửa sổ mới. Vui lòng cho phép popup.");
+      return;
+    }
+    const doc = win.document;
+    const monthLabel = String(m).padStart(2, "0") + "/" + y;
+    const bonusText =
+      p.bonusShiftCount +
+      " ca (" +
+      formatMoney(p.bonusAmount) +
+      " VND)";
+    doc.write(
+      "<!DOCTYPE html>" +
+      '<html lang="vi">' +
+      "<head>" +
+      '<meta charset="UTF-8" />' +
+      `<title>Phiếu lương - ${p.empName}</title>` +
+      "<style>" +
+      "body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:40px;color:#222;}" +
+      ".slip{max-width:480px;margin:0 auto;border:1px solid #ccc;padding:24px 24px 16px;border-radius:12px;}" +
+      "h1{text-align:center;margin-top:0;margin-bottom:16px;font-size:20px;}" +
+      ".line{margin:4px 0;font-size:14px;}" +
+      ".label{display:inline-block;min-width:170px;}" +
+      ".divider{margin:8px 0;border-bottom:1px dashed #aaa;}" +
+      "</style>" +
+      "</head>" +
+      "<body>" +
+      '<div class="slip">' +
+      "<h1>PHIẾU LƯƠNG</h1>" +
+      `<div class="line"><span class="label">Nhân viên:</span> ${p.empName}</div>` +
+      `<div class="line"><span class="label">Tháng:</span> ${monthLabel}</div>` +
+      '<div class="divider"></div>' +
+      `<div class="line"><span class="label">Số ca:</span> ${p.shiftCount}</div>` +
+      `<div class="line"><span class="label">Lương:</span> ${formatMoney(p.base)} VND</div>` +
+      `<div class="line"><span class="label">Ca thưởng chuyên cần:</span> ${bonusText}</div>` +
+      `<div class="line"><span class="label">Phụ cấp:</span> ${formatMoney(p.allowance)} VND</div>` +
+      `<div class="line"><span class="label">Ứng lương:</span> ${formatMoney(p.advance)} VND</div>` +
+      '<div class="divider"></div>' +
+      `<div class="line"><span class="label"><strong>Thực lĩnh:</strong></span> <strong>${formatMoney(
+        p.net
+      )} VND</strong></div>` +
+      "</div>" +
+      "</body></html>"
+    );
+    doc.close();
+  }
+
+  // ====== RENDER NHÂN VIÊN ======
+function renderEmployees() {
+  const tbody = document.getElementById("empTableBody");
+  tbody.innerHTML = "";
+
+  state.employees.forEach((emp, idx) => {
+    const roles = Array.isArray(emp.roles) ? emp.roles : [];
+    const fixed = Array.isArray(emp.fixedShifts) ? emp.fixedShifts : [];
+    const monthly = getEmpMonthlyRates(emp);
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="text-center">${idx + 1}</td>
+      <td>${emp.name}</td>
+      <td>
+        ${
+          roles.length
+            ? roles.map((r) => `<span class="badge-role">${r}</span>`).join("")
+            : '<span class="small">Chưa chọn</span>'
+        }
+      </td>
+      <td>
+        ${
+          fixed.length
+            ? fixed
+                .map((s) => {
+                  const sh = SHIFT_DEFS.find((x) => x.key === s);
+                  return `<span class="badge-shift">${sh ? sh.label : s}</span>`;
+                })
+                .join("")
+            : '<span class="small">Không</span>'
+        }
+      </td>
+      <td class="text-right">${formatMoney(monthly.S)}</td>
+      <td class="text-right">${formatMoney(monthly.C)}</td>
+      <td class="text-right">${formatMoney(monthly.T)}</td>
+      <td class="text-center">
+        <span class="edit-link" data-id="${emp.id}">Sửa</span>
+        <span class="danger-link" data-id="${emp.id}">Xoá</span>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Xoá nhân viên
+  tbody.querySelectorAll(".danger-link").forEach((el) => {
+    el.addEventListener("click", () => {
+      const id = el.getAttribute("data-id");
+      if (!confirm("Bạn có chắc muốn xoá nhân viên này?")) return;
+      state.employees = state.employees.filter((e) => e.id !== id);
+      saveState();
+      syncEmployeeSelects();
+      renderEmployees();
+      renderTimesheet();
+      renderWeekly();
+      renderPayroll();
+      renderAdvances();
+    });
+  });
+
+  // Sửa nhân viên
+  tbody.querySelectorAll(".edit-link").forEach((el) => {
+    el.addEventListener("click", () => {
+      const id = el.getAttribute("data-id");
+      const emp = state.employees.find((e) => e.id === id);
+      if (!emp) return;
+
+      // Đổ dữ liệu lên form
+      document.getElementById("empNameInput").value = emp.name || "";
+
+      const roleChks = Array.from(document.querySelectorAll(".empRoleChk"));
+      roleChks.forEach((c) => {
+        c.checked = (emp.roles || []).includes(c.value);
+      });
+
+      const fixedChks = Array.from(document.querySelectorAll(".empFixedChk"));
+      fixedChks.forEach((c) => {
+        c.checked = (emp.fixedShifts || []).includes(c.value);
+      });
+
+      document.getElementById("empBaseS").value =
+        emp.baseS != null ? emp.baseS : "";
+      document.getElementById("empBaseC").value =
+        emp.baseC != null ? emp.baseC : "";
+      document.getElementById("empBaseT").value =
+        emp.baseT != null ? emp.baseT : "";
+
+      const btn = document.getElementById("addEmpBtn");
+      btn.dataset.editId = emp.id;
+      btn.textContent = "💾 Lưu nhân viên";
+    });
+  });
+}
+
+  function syncEmployeeSelects() {
+    const selects = [
+      document.getElementById("advanceEmpSelect"),
+      document.getElementById("filterAdvanceEmpSelect"),
+    ].filter(Boolean);
+
+    selects.forEach((sel) => {
+      const current = sel.value;
+      sel.innerHTML = "";
+      if (sel.id === "filterAdvanceEmpSelect") {
+        const optAll = document.createElement("option");
+        optAll.value = "";
+        optAll.textContent = "-- Tất cả --";
+        sel.appendChild(optAll);
+      } else {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "-- Chọn nhân viên --";
+        sel.appendChild(opt);
+      }
+
+      state.employees.forEach((emp) => {
+        const opt = document.createElement("option");
+        opt.value = emp.id;
+        opt.textContent = emp.name;
+        sel.appendChild(opt);
+      });
+
+      if (current) sel.value = current;
+    });
+  }
+
+  // ====== CHẤM CÔNG THÁNG ======
+  function renderTimesheet() {
+    const ym = document.getElementById("monthInputTimesheet").value;
+    const tbody = document.getElementById("timesheetTableBody");
+    tbody.innerHTML = "";
+    if (!ym) return;
+
+    ensureMonthShifts(ym);
+    const days = getDaysInMonth(ym);
+
+    for (let d = 1; d <= days; d++) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="text-center">${String(d).padStart(2, "0")}</td>`;
+      const dayData = state.shiftsByMonth[ym][d];
+
+      SHIFT_DEFS.forEach((shift) => {
+        ROLE_DEFS.forEach((role) => {
+          const td = document.createElement("td");
+          const sel = document.createElement("select");
+          sel.dataset.day = d;
+          sel.dataset.shift = shift.key;
+          sel.dataset.role = role.key;
+
+          const emptyOpt = document.createElement("option");
+          emptyOpt.value = "";
+          emptyOpt.textContent = "--";
+          sel.appendChild(emptyOpt);
+
+          state.employees.forEach((emp) => {
+            const roles = Array.isArray(emp.roles) ? emp.roles : [];
+            if (roles.includes(role.label)) {
+              const opt = document.createElement("option");
+              opt.value = emp.id;
+              opt.textContent = emp.name;
+              sel.appendChild(opt);
+            }
+          });
+
+          const currentValue =
+            dayData &&
+            dayData[shift.key] &&
+            dayData[shift.key][role.key]
+              ? dayData[shift.key][role.key]
+              : "";
+          sel.value = currentValue || "";
+
+          sel.addEventListener("change", () => {
+            const dy = Number(sel.dataset.day);
+            const sk = sel.dataset.shift;
+            const rk = sel.dataset.role;
+
+            ensureMonthShifts(ym);
+            if (!state.shiftsByMonth[ym][dy])
+              state.shiftsByMonth[ym][dy] = {};
+            if (!state.shiftsByMonth[ym][dy][sk]) {
+              state.shiftsByMonth[ym][dy][sk] = {
+                Pha: null,
+                Order: null,
+                Phuc: null,
+              };
+            }
+            state.shiftsByMonth[ym][dy][sk][rk] =
+              sel.value || null;
+            saveState();
+            renderWeekly();
+            renderPayroll();
+          });
+
+          td.appendChild(sel);
+          tr.appendChild(td);
+        });
+      });
+
+      tbody.appendChild(tr);
+    }
+  }
+
+  function autoFillByFixed() {
+    const ym = document.getElementById("monthInputTimesheet").value;
+    if (!ym) {
+      alert("Vui lòng chọn tháng trước.");
+      return;
+    }
+    ensureMonthShifts(ym);
+    const days = getDaysInMonth(ym);
+
+    for (let d = 1; d <= days; d++) {
+      SHIFT_DEFS.forEach((shift) => {
+        ROLE_DEFS.forEach((role) => {
+          const dayData = state.shiftsByMonth[ym][d];
+          if (!dayData[shift.key]) {
+            dayData[shift.key] = { Pha: null, Order: null, Phuc: null };
+          }
+          if (!dayData[shift.key][role.key]) {
+            const candidates = state.employees.filter((emp) => {
+              const roles = Array.isArray(emp.roles) ? emp.roles : [];
+              const fixed = Array.isArray(emp.fixedShifts)
+                ? emp.fixedShifts
+                : [];
+              return (
+                roles.includes(role.label) &&
+                fixed.includes(shift.key)
+              );
+            });
+            if (candidates.length > 0) {
+              dayData[shift.key][role.key] = candidates[0].id;
+            }
+          }
+        });
+      });
+    }
+    saveState();
+    renderTimesheet();
+    renderWeekly();
+    renderPayroll();
+    alert("Đã tự động gán nhân viên theo ca cố định cho cả tháng.");
+  }
+
+  function resetMonthShifts() {
+    const ym = document.getElementById("monthInputTimesheet").value;
+    if (!ym) {
+      alert("Vui lòng chọn tháng trước.");
+      return;
+    }
+    if (!confirm("Xoá toàn bộ dữ liệu chấm công tháng này?")) return;
+
+    delete state.shiftsByMonth[ym];
+    saveState();
+    renderTimesheet();
+    renderWeekly();
+    renderPayroll();
+    alert("Đã xoá dữ liệu chấm công tháng!");
+  }
+
+  // ====== LỊCH TUẦN ======
+  function renderWeekly() {
+    const startStr = document.getElementById("weekStartInput").value;
+    const theadRow = document.getElementById("weeklyHeaderRow");
+    const tbody = document.getElementById("weeklyTableBody");
+    theadRow.innerHTML = "";
+    tbody.innerHTML = "";
+    if (!startStr) return;
+
+    const startDate = parseISODate(startStr);
+    if (!startDate) return;
+
+    const daysArr = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        startDate.getDate() + i
+      );
+      daysArr.push(d);
+    }
+
+    const th0 = document.createElement("th");
+    th0.textContent = "Ca / Ngày";
+    theadRow.appendChild(th0);
+
+    daysArr.forEach((d) => {
+      const th = document.createElement("th");
+      const label =
+        WEEKDAYS[d.getDay()] +
+        " - " +
+        String(d.getDate()).padStart(2, "0") +
+        "/" +
+        String(d.getMonth() + 1).padStart(2, "0") +
+        "/" +
+        d.getFullYear();
+      th.textContent = label;
+      theadRow.appendChild(th);
+    });
+
+    SHIFT_DEFS.forEach((shift) => {
+      const tr = document.createElement("tr");
+      const tdLabel = document.createElement("td");
+      tdLabel.textContent = shift.label;
+      tr.appendChild(tdLabel);
+
+      daysArr.forEach((d) => {
+        const td = document.createElement("td");
+        const y = d.getFullYear();
+        const m = d.getMonth() + 1;
+        const dayOfMonth = d.getDate();
+        const ym = y + "-" + String(m).padStart(2, "0");
+        ensureMonthShifts(ym);
+        const dayData = state.shiftsByMonth[ym][dayOfMonth];
+
+        ROLE_DEFS.forEach((role) => {
+          const block = document.createElement("div");
+          block.className = "weekly-role-block";
+
+          const lb = document.createElement("div");
+          lb.className = "small";
+          lb.textContent = role.label;
+
+          const sel = document.createElement("select");
+          sel.style.width = "100%";
+          sel.dataset.date = d.toISOString().slice(0, 10);
+          sel.dataset.shift = shift.key;
+          sel.dataset.role = role.key;
+
+          const emptyOpt = document.createElement("option");
+          emptyOpt.value = "";
+          emptyOpt.textContent = "--";
+          sel.appendChild(emptyOpt);
+
+          state.employees.forEach((emp) => {
+            const roles = Array.isArray(emp.roles) ? emp.roles : [];
+            if (roles.includes(role.label)) {
+              const opt = document.createElement("option");
+              opt.value = emp.id;
+              opt.textContent = emp.name;
+              sel.appendChild(opt);
+            }
+          });
+
+          const currentValue =
+            dayData &&
+            dayData[shift.key] &&
+            dayData[shift.key][role.key]
+              ? dayData[shift.key][role.key]
+              : "";
+          sel.value = currentValue || "";
+
+          sel.addEventListener("change", () => {
+            const date = parseISODate(sel.dataset.date);
+            const yy = date.getFullYear();
+            const mm = date.getMonth() + 1;
+            const dd = date.getDate();
+            const ym2 = yy + "-" + String(mm).padStart(2, "0");
+            const sk = sel.dataset.shift;
+            const rk = sel.dataset.role;
+
+            ensureMonthShifts(ym2);
+            if (!state.shiftsByMonth[ym2][dd])
+              state.shiftsByMonth[ym2][dd] = {};
+            if (!state.shiftsByMonth[ym2][dd][sk]) {
+              state.shiftsByMonth[ym2][dd][sk] = {
+                Pha: null,
+                Order: null,
+                Phuc: null,
+              };
+            }
+            state.shiftsByMonth[ym2][dd][sk][rk] =
+              sel.value || null;
+
+            saveState();
+            renderTimesheet();
+            renderPayroll();
+          });
+
+          block.appendChild(lb);
+          block.appendChild(sel);
+          td.appendChild(block);
+        });
+
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Load tuần -> tháng: dùng tuần hiện tại, ghi vào tháng đang chọn ở chấm công
+  function loadWeeklyToMonth() {
+    const ym = document.getElementById("monthInputTimesheet").value;
+    const startStr = document.getElementById("weekStartInput").value;
+    if (!ym || !startStr) {
+      alert("Vui lòng chọn cả Tháng (chấm công) và Ngày bắt đầu tuần.");
+      return;
+    }
+
+    const startDate = parseISODate(startStr);
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+      const day = d.getDate();
+      const ymCheck = d.toISOString().slice(0, 7);
+
+      // chỉ ghi những ngày thuộc đúng tháng đang chọn ở chấm công
+      if (ymCheck !== ym) continue;
+
+      SHIFT_DEFS.forEach(shift => {
+        ROLE_DEFS.forEach(role => {
+          const selector = `select[data-date="${d.toISOString().slice(0,10)}"][data-shift="${shift.key}"][data-role="${role.key}"]`;
+          const weekInput = document.querySelector(selector);
+          if (weekInput) {
+            ensureMonthShifts(ym);
+            state.shiftsByMonth[ym][day][shift.key][role.key] = weekInput.value || null;
+          }
+        });
+      });
+    }
+
+    saveState();
+    renderTimesheet();
+    renderPayroll();
+    alert("Đã load lịch tuần vào chấm công tháng.");
+  }
+
+  // ====== ỨNG LƯƠNG ======
+  function renderAdvances() {
+    const ym = document.getElementById("monthInputAdvances").value;
+    const filterEmpId =
+      document.getElementById("filterAdvanceEmpSelect").value || "";
+
+    const tbody = document.getElementById("advanceTableBody");
+    tbody.innerHTML = "";
+
+    let list = state.advances.slice().sort((a, b) =>
+      (a.date || "").localeCompare(b.date || "")
+    );
+
+    if (ym) {
+      list = list.filter((adv) => adv.date && adv.date.startsWith(ym));
+    }
+    if (filterEmpId) {
+      list = list.filter((adv) => adv.empId === filterEmpId);
+    }
+
+    list.forEach((adv, idx) => {
+      const tr = document.createElement("tr");
+      const emp = findEmployee(adv.empId);
+      tr.innerHTML = `
+        <td class="text-center">${idx + 1}</td>
+        <td>${adv.date || ""}</td>
+        <td>${emp ? emp.name : "(đã xoá)"}</td>
+        <td class="text-right">${formatMoney(adv.amount)}</td>
+        <td>${adv.note || ""}</td>
+        <td class="text-center">
+          <span class="danger-link" data-id="${adv.id}">Xoá</span>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll(".danger-link").forEach((el) => {
+      el.addEventListener("click", () => {
+        const id = el.getAttribute("data-id");
+        if (!confirm("Xoá dòng ứng lương này?")) return;
+        state.advances = state.advances.filter(
+          (adv) => adv.id !== id
+        );
+        saveState();
+        renderAdvances();
+        renderPayroll();
+      });
+    });
+  }
+
+  // ====== BẢNG LƯƠNG ======
+  function renderPayroll() {
+    const ym = document.getElementById("monthInputPayroll").value;
+    const tbody = document.getElementById("payrollTableBody");
+    tbody.innerHTML = "";
+    if (!ym) return;
+    if (!state.bonusShifts[ym]) state.bonusShifts[ym] = {};
+    if (!state.allowances[ym]) state.allowances[ym] = {};
+
+    let totalShift = 0;
+    let totalBonusShift = 0;
+    let totalBase = 0;
+    let totalBonusAmount = 0;
+    let totalAllowance = 0;
+    let totalAdvance = 0;
+    let totalNet = 0;
+
+    state.employees.forEach((emp, idx) => {
+      const p = buildPayslipForEmployee(emp, ym);
+
+      totalShift += p.shiftCount;
+      totalBonusShift += p.bonusShiftCount;
+      totalBase += p.base;
+      totalBonusAmount += p.bonusAmount;
+      totalAllowance += p.allowance;
+      totalAdvance += p.advance;
+      totalNet += p.net;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="text-center">${idx + 1}</td>
+        <td>${emp.name}</td>
+        <td class="text-center">${p.shiftCount}</td>
+        <td class="text-center">
+          <input type="number" class="bonus-shift-input" data-empid="${emp.id}"
+                 style="width:60px;" min="0" step="1" value="${p.bonusShiftCount}" />
+        </td>
+        <td class="text-right">${formatMoney(p.base)}</td>
+        <td class="text-right">${formatMoney(p.bonusAmount)}</td>
+        <td class="text-right">
+          <input type="number" class="allowance-input" data-empid="${emp.id}"
+                 style="width:90px;" value="${p.allowance}" />
+        </td>
+        <td class="text-right">${formatMoney(p.advance)}</td>
+        <td class="text-right">${formatMoney(p.net)}</td>
+        <td class="text-center">
+          <button class="pay-btn" data-empid="${emp.id}">Phiếu</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    if (state.employees.length) {
+      const trSum = document.createElement("tr");
+      trSum.className = "summary-row";
+      trSum.innerHTML = `
+        <td colspan="2">Tổng</td>
+        <td class="text-center">${totalShift}</td>
+        <td class="text-center">${totalBonusShift}</td>
+        <td class="text-right">${formatMoney(totalBase)}</td>
+        <td class="text-right">${formatMoney(totalBonusAmount)}</td>
+        <td class="text-right">${formatMoney(totalAllowance)}</td>
+        <td class="text-right">${formatMoney(totalAdvance)}</td>
+        <td class="text-right">${formatMoney(totalNet)}</td>
+        <td></td>
+      `;
+      tbody.appendChild(trSum);
+    }
+
+    tbody.querySelectorAll(".bonus-shift-input").forEach((input) => {
+      input.addEventListener("change", () => {
+        const empId = input.getAttribute("data-empid");
+        const val = Math.max(0, Number(input.value || 0));
+        state.bonusShifts[ym][empId] = val;
+        saveState();
+        renderPayroll();
+      });
+    });
+
+    tbody.querySelectorAll(".allowance-input").forEach((input) => {
+      input.addEventListener("change", () => {
+        const empId = input.getAttribute("data-empid");
+        const val = Number(input.value || 0);
+        state.allowances[ym][empId] = val;
+        saveState();
+        renderPayroll();
+      });
+    });
+
+    tbody.querySelectorAll(".pay-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const empId = btn.getAttribute("data-empid");
+        const emp = findEmployee(empId);
+        if (!emp) {
+          alert("Nhân viên không tồn tại.");
+          return;
+        }
+        const p = buildPayslipForEmployee(emp, ym);
+        openPayslipWindow(p);
+      });
+    });
+  }
+
+  function exportAllPayslips() {
+    const ym = document.getElementById("monthInputPayroll").value;
+    if (!ym) {
+      alert("Vui lòng chọn tháng lương trước.");
+      return;
+    }
+    if (!state.employees.length) {
+      alert("Chưa có nhân viên.");
+      return;
+    }
+    if (
+      !confirm(
+        "Hệ thống sẽ mở lần lượt phiếu lương của từng nhân viên để bạn xem/in. Tiếp tục?"
+      )
+    )
+      return;
+
+    state.employees.forEach((emp) => {
+      const p = buildPayslipForEmployee(emp, ym);
+      openPayslipWindow(p);
+    });
+  }
+
+  // ====== EXPORT CHẤM CÔNG RA EXCEL ======
+  function exportTimesheetToExcel() {
+    if (typeof XLSX === "undefined") {
+      alert("Không tải được thư viện Excel. Cần kết nối internet để dùng chức năng này.");
+      return;
+    }
+    const ym = document.getElementById("monthInputTimesheet").value;
+    if (!ym) {
+      alert("Vui lòng chọn tháng trước.");
+      return;
+    }
+    if (!state.employees.length) {
+      alert("Chưa có nhân viên.");
+      return;
+    }
+
+    ensureMonthShifts(ym);
+    const days = getDaysInMonth(ym);
+
+    const header = ["STT", "Tên nhân viên", "Ca"];
+    for (let d = 1; d <= days; d++) header.push(d.toString());
+    header.push("Tổng ca", "Tổng ca (NV)");
+
+    const rows = [];
+    state.employees.forEach((emp, idx) => {
+      const shiftTotals = { S: 0, C: 0, T: 0 };
+
+      SHIFT_DEFS.forEach((shift) => {
+        const row = [];
+        row.push(idx + 1);
+        row.push(emp.name);
+        row.push(shift.label);
+        let rowTotal = 0;
+
+        for (let day = 1; day <= days; day++) {
+          const dayData = state.shiftsByMonth[ym][day];
+          let hasShift = false;
+          if (dayData && dayData[shift.key]) {
+            const slot = dayData[shift.key];
+            if (
+              slot.Pha === emp.id ||
+              slot.Order === emp.id ||
+              slot.Phuc === emp.id
+            ) {
+              hasShift = true;
+            }
+          }
+          row.push(hasShift ? "x" : "");
+          if (hasShift) {
+            rowTotal++;
+            shiftTotals[shift.key]++;
+          }
+        }
+        row.push(rowTotal);
+        row.push("");
+        rows.push(row);
+      });
+
+      const totalEmp =
+        shiftTotals.S + shiftTotals.C + shiftTotals.T;
+      const lastRowIndex = rows.length - 1;
+      rows[lastRowIndex][header.length - 1] = totalEmp;
+    });
+
+    const [y, m] = ym.split("-");
+    const monthLabel = "Tháng " + m + "/" + y;
+
+    const wsData = [
+      ["BẢNG CHẤM CÔNG"],
+      [monthLabel],
+      [],
+      header,
+      ...rows,
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Cham cong");
+    XLSX.writeFile(wb, "bang_cham_cong_" + ym + ".xlsx");
+  }
+
+  // ====== IMPORT / EXPORT STATE ======
+  function exportDataToFile() {
+    const dataStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([dataStr], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    const now = new Date();
+    const stamp =
+      now.getFullYear() +
+      "-" +
+      String(now.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(now.getDate()).padStart(2, "0") +
+      "_" +
+      String(now.getHours()) +
+      String(now.getMinutes());
+
+    a.href = url;
+    a.download = "tinhluong_data_" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importDataFromFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const obj = JSON.parse(e.target.result);
+        state = ensureStateShape(obj);
+        saveState();
+        syncEmployeeSelects();
+        renderEmployees();
+        renderTimesheet();
+        renderWeekly();
+        renderAdvances();
+        renderPayroll();
+        alert("Import dữ liệu thành công.");
+      } catch (err) {
+        console.error(err);
+        alert("File không hợp lệ. Vui lòng chọn đúng file JSON đã export từ hệ thống.");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  // ====== TAB UI & INIT ======
+  function setupTabs() {
+    const btns = document.querySelectorAll(".tab-btn");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tabId = btn.dataset.tab;
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(tabId).classList.add("active");
+      });
+    });
+  }
+
+  function init() {
+    loadState();
+    setupTabs();
+
+    const today = new Date();
+    const ymNow = today.toISOString().slice(0, 7);
+    ["monthInputTimesheet", "monthInputAdvances", "monthInputPayroll"].forEach(
+      (id) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = ymNow;
+      }
+    );
+
+    const weekInput = document.getElementById("weekStartInput");
+    if (weekInput && !weekInput.value) {
+      weekInput.value = today.toISOString().slice(0, 10);
+    }
+
+document.getElementById("addEmpBtn").addEventListener("click", () => {
+  const name = document.getElementById("empNameInput").value.trim();
+  if (!name) {
+    alert("Vui lòng nhập tên nhân viên.");
+    return;
+  }
+
+  const roleChks = Array.from(document.querySelectorAll(".empRoleChk"));
+  const roles = roleChks.filter((c) => c.checked).map((c) => c.value);
+
+  const fixedChks = Array.from(document.querySelectorAll(".empFixedChk"));
+  const fixedShifts = fixedChks
+    .filter((c) => c.checked)
+    .map((c) => c.value);
+
+  const baseSVal = document.getElementById("empBaseS").value;
+  const baseCVal = document.getElementById("empBaseC").value;
+  const baseTVal = document.getElementById("empBaseT").value;
+
+  const btn = document.getElementById("addEmpBtn");
+  const editId = btn.dataset.editId;
+
+  if (editId) {
+    // CẬP NHẬT NHÂN VIÊN
+    const emp = state.employees.find((e) => e.id === editId);
+    if (emp) {
+      emp.name = name;
+      emp.roles = roles;
+      emp.fixedShifts = fixedShifts;
+      emp.baseS = baseSVal ? Number(baseSVal) : null;
+      emp.baseC = baseCVal ? Number(baseCVal) : null;
+      emp.baseT = baseTVal ? Number(baseTVal) : null;
+    }
+  } else {
+    // THÊM NHÂN VIÊN MỚI
+    const emp = {
+      id:
+        "emp_" +
+        Date.now() +
+        "_" +
+        Math.random().toString(36).slice(2),
+      name,
+      roles,
+      fixedShifts,
+      baseS: baseSVal ? Number(baseSVal) : null,
+      baseC: baseCVal ? Number(baseCVal) : null,
+      baseT: baseTVal ? Number(baseTVal) : null,
+    };
+    state.employees.push(emp);
+  }
+
+  // Reset trạng thái nút
+  delete btn.dataset.editId;
+  btn.textContent = "+ Thêm nhân viên";
+
+  // Clear form
+  document.getElementById("empNameInput").value = "";
+  document.getElementById("empBaseS").value = "";
+  document.getElementById("empBaseC").value = "";
+  document.getElementById("empBaseT").value = "";
+  roleChks.forEach((c) => (c.checked = false));
+  fixedChks.forEach((c) => (c.checked = false));
+
+  saveState();
+  syncEmployeeSelects();
+  renderEmployees();
+  renderTimesheet();
+  renderWeekly();
+  renderPayroll();
+});
+
+
+    document
+      .getElementById("monthInputTimesheet")
+      .addEventListener("change", () => {
+        renderTimesheet();
+        renderWeekly();
+        renderPayroll();
+      });
+
+    document
+      .getElementById("autofillBtn")
+      .addEventListener("click", autoFillByFixed);
+
+    document
+      .getElementById("exportTimesheetBtn")
+      .addEventListener("click", exportTimesheetToExcel);
+
+    document
+      .getElementById("resetTimesheetBtn")
+      .addEventListener("click", resetMonthShifts);
+
+    document
+      .getElementById("weekStartInput")
+      .addEventListener("change", renderWeekly);
+
+    document
+      .getElementById("loadWeeklyToMonthBtn")
+      .addEventListener("click", loadWeeklyToMonth);
+
+    document
+      .getElementById("addAdvanceBtn")
+      .addEventListener("click", () => {
+        const date =
+          document.getElementById("advanceDateInput").value;
+        const empId =
+          document.getElementById("advanceEmpSelect").value;
+        const amount = Number(
+          document.getElementById("advanceAmountInput").value || 0
+        );
+        const note =
+          document.getElementById("advanceNoteInput").value;
+
+        if (!date) {
+          alert("Vui lòng chọn ngày ứng.");
+          return;
+        }
+        if (!empId) {
+          alert("Vui lòng chọn nhân viên.");
+          return;
+        }
+        if (!amount) {
+          alert("Vui lòng nhập số tiền ứng.");
+          return;
+        }
+
+        state.advances.push({
+          id:
+            "adv_" +
+            Date.now() +
+            "_" +
+            Math.random().toString(36).slice(2),
+          empId,
+          date,
+          amount,
+          note,
+        });
+        saveState();
+
+        document.getElementById("advanceAmountInput").value = "";
+        document.getElementById("advanceNoteInput").value = "";
+
+        renderAdvances();
+        renderPayroll();
+      });
+
+    document
+      .getElementById("monthInputAdvances")
+      .addEventListener("change", renderAdvances);
+    document
+      .getElementById("filterAdvanceEmpSelect")
+      .addEventListener("change", renderAdvances);
+
+    document
+      .getElementById("monthInputPayroll")
+      .addEventListener("change", renderPayroll);
+
+    document
+      .getElementById("exportAllPayslipsBtn")
+      .addEventListener("click", exportAllPayslips);
+
+    document
+      .getElementById("exportDataBtn")
+      .addEventListener("click", exportDataToFile);
+
+    document
+      .getElementById("importDataBtn")
+      .addEventListener("click", () => {
+        document.getElementById("importDataInput").click();
+      });
+    document
+      .getElementById("importDataInput")
+      .addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        importDataFromFile(file);
+        e.target.value = "";
+      });
+
+    syncEmployeeSelects();
+    renderEmployees();
+    renderTimesheet();
+    renderWeekly();
+    renderAdvances();
+    renderPayroll();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
