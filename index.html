@@ -682,7 +682,6 @@ function initFirebase() {
 
   appId: "1:623196584838:web:642a67004d0cd58fb90a07",
 
-  measurementId: "G-2343CWC0LZ"
   };
 
   const app = firebase.initializeApp(firebaseConfig);
@@ -740,6 +739,18 @@ function saveState(skipCloud = false) {
   } catch (e) {
     console.error("Lỗi ghi localStorage", e);
   }
+
+  // Lưu lên Firebase (trừ khi được gọi với skipCloud = true)
+  if (!skipCloud && firebaseDb) {
+    firebaseDb
+      .ref("tinhluong/state")
+      .set(state)
+      .catch((e) => {
+        console.error("Lỗi lưu Firebase:", e);
+      });
+  }
+}
+
 
   // Lưu lên Firebase (trừ khi được gọi với skipCloud = true)
   if (!skipCloud && firebaseDb) {
@@ -1688,14 +1699,14 @@ function renderEmployees() {
   }
 
 function init() {
-    loadState();        // lấy dữ liệu local tạm
-    setupTabs();
+  loadState();      // lấy dữ liệu local (nếu có)
+  setupTabs();
 
-    initFirebase();     // khởi tạo Firebase
-    subscribeCloudState(); // lắng nghe dữ liệu cloud
+  initFirebase();       // kết nối Firebase
+  subscribeCloudState(); // lắng nghe dữ liệu từ cloud
 
-    const today = new Date();
-    const ymNow = today.toISOString().slice(0, 7);
+  const today = new Date();
+  const ymNow = today.toISOString().slice(0, 7);
     ["monthInputTimesheet", "monthInputAdvances", "monthInputPayroll"].forEach(
       (id) => {
         const el = document.getElementById(id);
